@@ -494,6 +494,12 @@ sub getFavorites {
 	my $lookupSub = sub {
 		my $timestamp = shift;
 
+		my $sort =
+			$type eq 'playlists' ? 'time_mod' :
+			$type eq 'albums' ? 'artist_name' :
+			$type eq 'artists' ? 'name' :
+			'time_add';
+
 		# no cache, so we can use /me
 		$self->_get("/user/$userId/$type", sub {
 			my $result = shift;
@@ -511,6 +517,10 @@ sub getFavorites {
 				}
 			}
 
+			# 'albums' ordered by 'artist_name' and 'artists' ordered by 'name' both
+			# come back from Deezer in the less intuitive/desirable order. So:
+			$items = [ reverse @$items ] if $type eq 'albums' || $type eq 'artists';
+
 			$cache->set($cacheKey, {
 				items => $items,
 				checksum => $result->{checksum},
@@ -522,6 +532,7 @@ sub getFavorites {
 		},{
 			_nocache => 1,
 			limit => MAX_LIMIT,
+			order => $sort,
 		});
 	};
 
