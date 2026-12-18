@@ -45,10 +45,6 @@
 		<input name="addAccount" type="submit" value="[% "PLUGIN_DEEZER_ADD_ACCOUNT" | string %]" class="stdclick" />
 	[% END %]
 
-	[% WRAPPER setting title="PLUGIN_DEEZER_UNFOLD" desc="PLUGIN_DEEZER_UNFOLD_DESC" %]
-		<input name="pref_unfold_collection" type="checkbox" [% IF prefs.pref_unfold_collection %] checked [% END %]>
-	[% END %]
-
 	[% WRAPPER setting title="PLUGIN_DEEZER_QUALITY" desc="PLUGIN_DEEZER_QUALITY_DESC" %]
 		<!-- <input list="rates" name="pref_quality" id="quality"> -->
 		<!-- <datalist id="rates"> -->
@@ -72,6 +68,35 @@
 		<select class="stdedit" name="pref_liverate" id="rate">		
 		[% FOREACH entry IN ['64', '96', '128', '160', '192'] %]
 			<option [% IF entry == prefs.pref_liverate %]selected[% END %] value="[% entry %]">[% entry %]</option>
+		[% END %]
+		</select>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_DEEZER_UNFOLD" desc="PLUGIN_DEEZER_UNFOLD_DESC" %]
+		<input name="pref_unfold_collection" type="checkbox" [% IF prefs.pref_unfold_collection %] checked [% END %]>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_DEEZER_COLLECTION_ARTISTS_ORDER" desc="PLUGIN_DEEZER_COLLECTION_ARTISTS_ORDER_DESC" %]
+		<select class="stdedit" name="pref_collection_artists_order" id="collection_artists_order">		
+		[% FOREACH entry IN [
+			[ "PLUGIN_DEEZER_ORDER_COLLECTION_ITEMS_BY_WHEN_ADDED_NEW_TO_OLD", 'BY_WHEN_ADDED_NEW_TO_OLD' ],
+			[ "PLUGIN_DEEZER_ORDER_COLLECTION_ITEMS_BY_WHEN_ADDED_OLD_TO_NEW", 'BY_WHEN_ADDED_OLD_TO_NEW' ],
+			[ "PLUGIN_DEEZER_ORDER_COLLECTION_ARTISTS_BY_NAME", 'BY_NAME' ]
+			] %]
+			<option [% IF entry.1 == prefs.pref_collection_artists_order %]selected[% END %] value="[% entry.1 %]">[% entry.0 | string %]</option>
+		[% END %]
+		</select>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_DEEZER_COLLECTION_ALBUMS_ORDER" desc="PLUGIN_DEEZER_COLLECTION_ALBUMS_ORDER_DESC" %]
+		<select class="stdedit" name="pref_collection_albums_order" id="collection_albums_order">		
+		[% FOREACH entry IN [
+			[ "PLUGIN_DEEZER_ORDER_COLLECTION_ITEMS_BY_WHEN_ADDED_NEW_TO_OLD", 'BY_WHEN_ADDED_NEW_TO_OLD' ],
+			[ "PLUGIN_DEEZER_ORDER_COLLECTION_ITEMS_BY_WHEN_ADDED_OLD_TO_NEW", 'BY_WHEN_ADDED_OLD_TO_NEW' ],
+			[ "PLUGIN_DEEZER_ORDER_COLLECTION_ALBUMS_BY_TITLE", 'BY_TITLE' ],
+			[ "PLUGIN_DEEZER_ORDER_COLLECTION_ALBUMS_BY_ARTIST_NAME", 'BY_ARTIST_NAME' ]
+			] %]
+			<option [% IF entry.1 == prefs.pref_collection_albums_order %]selected[% END %] value="[% entry.1 %]">[% entry.0 | string %]</option>
 		[% END %]
 		</select>
 	[% END %]

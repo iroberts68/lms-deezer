@@ -4,7 +4,7 @@ PLUGIN_DEEZER_NAME
 PLUGIN_DEEZER_DESC
 	DA	Deezer udvidelsesmodul (Plugin) for LMS (uden forbindelse til MySqueezebox.com).
 	DE	Deezer Plugin zur Integration mit LMS, ohne Verbindung zu MySqueezebox.com.
-	EN	Deezer Plugin for LMS, does not depend on MySqueezebox.com.
+	EN	Deezer Plugin for LMS. Does not depend on MySqueezebox.com.
 	FR	Plugin Deezer pour LMS (sans lien avec MySqueezebox.com).
 	HU	Deezer Plugin for LMS, nem függ a MySqueezebox.com webhelytől.
 	UA	Плагін Deezer для LMS, не залежить від MySqueezebox.com.
@@ -19,7 +19,7 @@ PLUGIN_DEEZER_REGISTER
 	DE	<br>BEACHTEN SIE BITTE, dass das Plugin zwingend ein Premium Konto benötigt.
 	EN	Click "Add Account" to open a Deezer login page and allow the plugin to access
 	EN	your account. The ARL token is required and you can use Google, YouTube or Reddit
-	EN	to figure out of to get it. <br>PLEASE NOTE THAT ONLY PREMIUM ACCOUNT CAN BE USED
+	EN	to figure out of to get it. <br>PLEASE NOTE THAT ONLY A PREMIUM ACCOUNT CAN BE USED.
 	FR	Cliquer sur "Ajouter un compte" pour se connecter à Deezer et en accepter l'utilisation
 	FR	par le plugin. Le jeton ARL est nécessaire. Utilisez Google, YouTube ou Reddit pour
 	FR	savoir comment l'obtenir. <br>SEULS LES COMPTES PREMIUM SONT UTILISABLES.
@@ -32,7 +32,7 @@ PLUGIN_DEEZER_REGISTER
 PLUGIN_DEEZER_AUTH_FAILED
 	DA	Autorisation mislykkedes, eller ingen Premium konto.
 	DE	Anmeldung fehlgeschlagen, oder kein Premium Konto.
-	EN	Authorization failed, or no Premium account.
+	EN	Authorization failed, or not a Premium account.
 	FR	Échec d'autorisation, ou compte non Premium.
 	HU	Az engedélyezés nem sikerült, vagy nincs Premium-fiók.
 	UA	Авторизація не вдалася, або немає Premium-акаунта.
@@ -130,7 +130,7 @@ PLUGIN_DEEZER_QUALITY
 PLUGIN_DEEZER_QUALITY_DESC
 	DA	Streaming kvalitet
 	DE	Stream Qualität
-	EN	Streaming quality
+	EN	Sets streaming quality.
 	FR	Qualité du streaming
 	HU	Streaming minőség
 	IT	Qualità dello streaming
@@ -462,7 +462,7 @@ PLUGIN_DEEZER_LIVE_PARAMS
 PLUGIN_DEEZER_LIVE_PARAMS_DESC
 	DA	Angiv minimum bitrate og ønsket format til livestreaming. Nærmeste tilgængelige vil blive valgt
 	DE	Definieren Sie die minimale Bitrate und das Datenformat für Livestreaming. Die am besten passende Qulaität wird ausgewählt
-	EN	Specify minimum bitrate and desired format for live streaming. Closest available will be selected
+	EN	Sets the minimum bitrate and desired format for live streaming. Closest available will be used.
 	FR	Spécifie le débit minimum et le format désiré pour le streaming en direct. Le plus proche sera sélectionné
 	HU	Adja meg a minimális bitsebességet és a kívánt formátumot az élő közvetítéshez. A legközelebbi elérhető lesz kiválasztva
 	UA	Вкажіть мінімальний бітрейт і бажаний формат для прямої трансляції. Буде вибрано найближчий доступний
@@ -482,7 +482,7 @@ PLUGIN_DEEZER_EPISODES
 	FR	Épisodes
 	HU	Epizódok
 	UA	Епізоди
-	
+
 PLUGIN_DEEZER_DEFAULT_ORDER
 	EN	Default order
 	FR	Ordre par défaut
@@ -492,7 +492,7 @@ PLUGIN_DEEZER_NEWEST_ORDER
 	FR	Plus recentes d'abord
 	
 PLUGIN_DEEZER_FLOW_TOGGLE
-	EN	Toggle flow mode
+	EN	Toggle Flow mode
 	FR	Bascule le mode flow
 
 PLUGIN_DEEZER_FLOW_DEFAULT
@@ -546,7 +546,7 @@ PLUGIN_DEEZER_HISTORY
 PLUGIN_DEEZER_PERSONAL
 	DA	Personligt bibliotek
 	DE	Persönliche Sammlung
-	EN	Personal library
+	EN	Personal Library
 	FR	Bibliothèque personnelle
 	HU	Személyes könyvtár
 	UA	Особиста бібліотека
@@ -554,7 +554,7 @@ PLUGIN_DEEZER_PERSONAL
 PLUGIN_DEEZER_COLLECTION
 	DA	Mit bibliotek
 	DE	Meine Sammlung
-	EN	My collection
+	EN	My Collection
 	FR	Ma collection
 	HU	Saját gyűjtemény
 	UA	Моя колекція
@@ -570,7 +570,34 @@ PLUGIN_DEEZER_UNFOLD
 PLUGIN_DEEZER_UNFOLD_DESC
 	DA	Definér udfoldningsmodus for din biblioteksmenu
 	DE	Definieren Sie, wie Sie die Sammlung darstellen wollen
-	EN	Set the folding mode of your collection's menu
+	EN	Sets the folding mode of your collection's menu.
 	FR	Configure le déroulement du menu de votre collection
 	HU	Állítsa be a gyűjtemény menüjének összehajtási módját
 	UA	Встановіть режим згортання меню вашої колекції
+
+PLUGIN_DEEZER_COLLECTION_ARTISTS_ORDER
+	EN	Order artists in My Collection
+
+PLUGIN_DEEZER_COLLECTION_ARTISTS_ORDER_DESC
+	EN	Sets the order in which artists in your collection are displayed.
+
+PLUGIN_DEEZER_ORDER_COLLECTION_ITEMS_BY_WHEN_ADDED_NEW_TO_OLD
+	EN	by when added - new to old
+
+PLUGIN_DEEZER_ORDER_COLLECTION_ITEMS_BY_WHEN_ADDED_OLD_TO_NEW
+	EN	by when added - old to new
+
+PLUGIN_DEEZER_ORDER_COLLECTION_ARTISTS_BY_NAME
+	EN	alphabetically by name
+
+PLUGIN_DEEZER_COLLECTION_ALBUMS_ORDER
+	EN	Order albums in My Collection
+
+PLUGIN_DEEZER_COLLECTION_ALBUMS_ORDER_DESC
+	EN	Sets the order in which albums in your collection are displayed.
+
+PLUGIN_DEEZER_ORDER_COLLECTION_ALBUMS_BY_TITLE
+	EN	alphabetically by title
+
+PLUGIN_DEEZER_ORDER_COLLECTION_ALBUMS_BY_ARTIST_NAME
+	EN	alphabetically by artist name
