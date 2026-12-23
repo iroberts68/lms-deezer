@@ -509,7 +509,7 @@ sub getFavorites {
 	$self->updatedFavorites($type, 0);
 
 	my $forceCacheUpdate = 0;
-	if ($self->orderHasChanged($type);)
+	if ($self->orderHasChanged($type))
 	{
 		main::INFOLOG && $log->is_info && $log->info("Updating cache of '$type' in Collection because order has changed.");
 		$forceCacheUpdate = 1;
