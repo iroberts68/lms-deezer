@@ -39,7 +39,7 @@ use Plugins::Deezer::API qw(BURL GURL UURL DEFAULT_LIMIT MAX_LIMIT DEFAULT_TTL P
 
 	# TODO. Understand this. Why not just use a couple of flag vars?
 	__PACKAGE__->mk_accessor( hash => qw(
-		orderMayHaveChanged
+		orderHasChanged
 	) );
 }
 
@@ -483,11 +483,16 @@ sub playlistTracks {
 # For albums, artists and tracks it's less of a problem b/c it's very unlikely
 # that their content itself has changed within DEFAULT_TTL
 
-sub favoritesOrderMayHaveChanged {
+sub collectionArtistsOrderHasChanged {
 	my ($self) = @_;
 
-	$self->orderMayHaveChanged('artists', 1);
-	$self->orderMayHaveChanged('albums', 1);
+	$self->orderHasChanged('artists', 1);
+}
+
+sub collectionAlbumsOrderHasChanged {
+	my ($self) = @_;
+
+	$self->orderHasChanged('albums', 1);
 }
 
 sub getFavorites {
@@ -503,8 +508,13 @@ sub getFavorites {
 	$refresh ||= $self->updatedFavorites($type);
 	$self->updatedFavorites($type, 0);
 
-	my $forceCacheUpdate = $self->orderMayHaveChanged($type);
-	$self->orderMayHaveChanged($type, 0);
+	my $forceCacheUpdate = 0;
+	if ($self->orderHasChanged($type);)
+	{
+		main::INFOLOG && $log->is_info && $log->info("Updating cache of '$type' in Collection because order has changed.");
+		$forceCacheUpdate = 1;
+		$self->orderHasChanged($type, 0);
+	}
 
 	my $lookupSub = sub {
 		my $timestamp = shift;
@@ -568,9 +578,7 @@ sub getFavorites {
 				}
 			}
 
-			if ($reverseNeeded) {
-				$items = [ reverse @$items ];
-			}
+			$items = [ reverse @$items ] if ($reverseNeeded);
 
 			$cache->set($cacheKey, {
 				items => $items,
@@ -585,7 +593,6 @@ sub getFavorites {
 
 	my $cached = $cache->get($cacheKey);
 
-	# use cached data unless the collection has changed
 	if ($cached && ref $cached->{items}) {
 		# don't bother verifying checksum when not asked (e.g. drilling down)
 		# TODO. Understand why this code would be running otherwise. ie. When would we ever want to use
@@ -593,7 +600,6 @@ sub getFavorites {
 
 		if ($forceCacheUpdate) {
 			$self->getCollectionFingerprint(sub {
-				main::INFOLOG && $log->is_info && $log->info("Order of '$type' in Collection has possibly changed. Updating cache.");
 				$lookupSub->($cached->{timestamp} + $tzOffset);
 			}, $type);
 		} elsif ($refresh) {
