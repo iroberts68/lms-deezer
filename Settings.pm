@@ -86,6 +86,8 @@ sub handler {
 		}
 		$prefs->set('dontImportAccounts', $dontImportAccounts);
 		$prefs->set('accounts', $accounts);
+
+		Plugins::Deezer::Plugin::getAPIHandler($client)->favoritesOrderMayHaveChanged();
 	}
 
 	return $class->SUPER::handler($client, $params);

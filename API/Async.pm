@@ -36,6 +36,11 @@ use Plugins::Deezer::API qw(BURL GURL UURL DEFAULT_LIMIT MAX_LIMIT DEFAULT_TTL P
 	__PACKAGE__->mk_accessor( hash => qw(
 		updatedFavorites
 	) );
+
+	# TODO. Understand this. Why not just use a couple of flag vars?
+	__PACKAGE__->mk_accessor( hash => qw(
+		orderMayHaveChanged
+	) );
 }
 
 my $cache = Slim::Utils::Cache->new();
@@ -478,6 +483,13 @@ sub playlistTracks {
 # For albums, artists and tracks it's less of a problem b/c it's very unlikely
 # that their content itself has changed within DEFAULT_TTL
 
+sub favoritesOrderMayHaveChanged {
+	my ($self) = @_;
+
+	$self->orderMayHaveChanged('artists', 1);
+	$self->orderMayHaveChanged('albums', 1);
+}
+
 sub getFavorites {
 	my ($self, $cb, $type, $refresh) = @_;
 
@@ -491,14 +503,53 @@ sub getFavorites {
 	$refresh ||= $self->updatedFavorites($type);
 	$self->updatedFavorites($type, 0);
 
+	my $forceCacheUpdate = $self->orderMayHaveChanged($type);
+	$self->orderMayHaveChanged($type, 0);
+
 	my $lookupSub = sub {
 		my $timestamp = shift;
 
-		my $sort =
-			$type eq 'playlists' ? 'time_mod' :
-			$type eq 'albums' ? 'artist_name' :
-			$type eq 'artists' ? 'name' :
-			'time_add';
+		my $params = {
+			_nocache => 1,
+			limit => MAX_LIMIT,
+		};
+
+		# The existence of $reverseNeeded is driven by the fact that 'albums' ordered by
+		# 'artist_name' and 'artists' ordered by 'name' both come back from Deezer in the
+		# less intuitive/desirable order. But it also gives us cheap support for the
+		# ...OLD_TO_NEW variants of the original default orders of those two types.
+		my $reverseNeeded = 0;
+
+		# TODO. Factor this out.
+		if ($type eq 'artists') {
+			my $sortOrder = $prefs->get('collection_artists_order');
+			if ($sortOrder eq 'BY_WHEN_ADDED_OLD_TO_NEW') {
+				$reverseNeeded = 1;
+			} elsif ($sortOrder eq 'BY_NAME') {
+				$reverseNeeded = 1;
+				$params = {
+					%$params,
+					order => 'name',
+				};
+			}
+		} elsif ($type eq 'albums') {
+			my $sortOrder = $prefs->get('collection_albums_order');
+			if ($sortOrder eq 'BY_WHEN_ADDED_OLD_TO_NEW') {
+				$reverseNeeded = 1;
+			} elsif ($sortOrder eq 'BY_TITLE') {
+				$reverseNeeded = 1;
+				$params = {
+					%$params,
+					order => 'title',
+				};
+			} elsif ($sortOrder eq 'BY_ARTIST_NAME') {
+				$reverseNeeded = 1;
+				$params = {
+					%$params,
+					order => 'artist_name',
+				};
+			}
+		}
 
 		# no cache, so we can use /me
 		$self->_get("/user/$userId/$type", sub {
@@ -517,9 +568,9 @@ sub getFavorites {
 				}
 			}
 
-			# 'albums' ordered by 'artist_name' and 'artists' ordered by 'name' both
-			# come back from Deezer in the less intuitive/desirable order. So:
-			$items = [ reverse @$items ] if $type eq 'albums' || $type eq 'artists';
+			if ($reverseNeeded) {
+				$items = [ reverse @$items ];
+			}
 
 			$cache->set($cacheKey, {
 				items => $items,
@@ -529,11 +580,7 @@ sub getFavorites {
 			}, '1M') if $items;
 
 			$cb->($items);
-		},{
-			_nocache => 1,
-			limit => MAX_LIMIT,
-			order => $sort,
-		});
+		}, $params);
 	};
 
 	my $cached = $cache->get($cacheKey);
@@ -541,21 +588,32 @@ sub getFavorites {
 	# use cached data unless the collection has changed
 	if ($cached && ref $cached->{items}) {
 		# don't bother verifying checksum when not asked (e.g. drilling down)
-		return $cb->($cached->{items}) unless $refresh;
+		# TODO. Understand why this code would be running otherwise. ie. When would we ever want to use
+		# a list that's potentially out-of-date?
 
-		$self->getCollectionFingerprint(sub {
-			my $fingerprint = shift;
-
-			if ( (defined $fingerprint->{checksum} && $fingerprint->{checksum} eq $cached->{checksum}) ||
-				 ($fingerprint->{time} < $cached->{timestamp} && $fingerprint->{total} == $cached->{total}) ) {
-				main::INFOLOG && $log->is_info && $log->info("Collection of type '$type' has not changed - using cached results");
-				$cb->($cached->{items});
-			}
-			else {
-				main::INFOLOG && $log->is_info && $log->info("Collection of type '$type' has changed - updating");
+		if ($forceCacheUpdate) {
+			$self->getCollectionFingerprint(sub {
+				main::INFOLOG && $log->is_info && $log->info("Order of '$type' in Collection has possibly changed. Updating cache.");
 				$lookupSub->($cached->{timestamp} + $tzOffset);
-			}
-		}, $type);
+			}, $type);
+		} elsif ($refresh) {
+			$self->getCollectionFingerprint(sub {
+				my $fingerprint = shift;
+
+				if ( (defined $fingerprint->{checksum} && $fingerprint->{checksum} eq $cached->{checksum}) ||
+					($fingerprint->{time} < $cached->{timestamp} && $fingerprint->{total} == $cached->{total}) ) {
+					main::INFOLOG && $log->is_info && $log->info("Collection of type '$type' has not changed - using cached results");
+					$cb->($cached->{items});
+				}
+				else {
+					main::INFOLOG && $log->is_info && $log->info("Collection of type '$type' has changed - updating");
+					$lookupSub->($cached->{timestamp} + $tzOffset);
+				}
+			}, $type);
+		}
+		else {
+			$cb->($cached->{items});
+		}
 	}
 	else {
 		$lookupSub->();
@@ -627,7 +685,7 @@ sub updateFavorite {
 
 	return $cb->() unless $action && $type && $id;
 
-	# make favorites as updated
+	# mark favorites as updated
 	$self->updatedFavorites("$type.s", 1);
 	
 	my $content;
